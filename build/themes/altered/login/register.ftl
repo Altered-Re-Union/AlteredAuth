@@ -64,7 +64,7 @@
          (no stated minimum age) — the min-age requirement is enforced server-side and any
          failure surfaces as a generic message, so the form never doubles as a bypass guide. -->
     <div class="form-group">
-      <label class="form-label" for="birthDate">${advancedMsg("profile.attributes.birthDate")}</label>
+      <label class="form-label" for="birthDate">${msg("profile.attributes.birthDate")}</label>
       <input
         class="form-control"
         type="date"
