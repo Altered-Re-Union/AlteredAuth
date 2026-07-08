@@ -56,6 +56,12 @@ const CLIENT_OVERRIDES = {
       "post.logout.redirect.uris": "+",
     },
   },
+  // Read-only user-search service account (client credentials grant only, no
+  // browser flow, so redirectUris/webOrigins from prod are left as-is). Prod
+  // export masks the secret, so a fixed dev one is needed to mint tokens locally.
+  "players-readonly-svc": {
+    secret: "dev-players-readonly-svc-secret",
+  },
 };
 
 // Keycloak's built-in clients (kept so the account console etc. work out of the
