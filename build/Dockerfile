@@ -1,6 +1,6 @@
 # Global ARG — must be declared before the first FROM so it's visible to every stage
 # that re-declares it.
-ARG KEYCLOAK_VERSION=26.5.0
+ARG KEYCLOAK_VERSION=26.7.2
 
 # unique-attribute-validator-provider
 FROM maven:3.9-eclipse-temurin-17 AS unique-attribute-validator-provider
@@ -37,7 +37,7 @@ COPY account-console/ ./
 
 RUN mvn -B clean package && \
     mkdir -p /result && \
-    cp /app/target/altered-account-ui-26.5.0.jar /result/altered-account-ui.jar
+    cp /app/target/altered-account-ui-26.7.2.jar /result/altered-account-ui.jar
 
 FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder
 ENV KC_HEALTH_ENABLED=true
