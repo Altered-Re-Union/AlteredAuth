@@ -43,7 +43,7 @@ FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION} AS builder
 ENV KC_HEALTH_ENABLED=true
 ENV KC_METRICS_ENABLED=true
 ENV KC_DB=postgres
-ENV KC_FEATURES=authorization,account,account-api,docker,web-authn,client-policies,ciba,par
+ENV KC_FEATURES=authorization,account,account-api,docker,web-authn,client-policies,ciba,par,update-email
 
 WORKDIR /opt/keycloak
 
