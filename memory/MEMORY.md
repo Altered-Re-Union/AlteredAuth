@@ -1,0 +1,1 @@
+- [Dev environment & theme build/serve](dev-environment-build.md) — how the account-console vs login themes reach a running Keycloak
