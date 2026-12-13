@@ -24,6 +24,7 @@ import { parseArgs } from 'node:util';
 
 const ROLES = {
   'tumult-beta': 'Use the game app (Altered Arena) during its closed beta',
+  'tumult-all-replays': 'Open the replay of any archived game in the game app, not only the games one played',
   'ownership-rewards': 'Give rewards in AlteredOwnership, production',
   'ownership-rewards-preprod': 'Give rewards in AlteredOwnership, preprod',
 };
@@ -32,7 +33,7 @@ const GROUPS = {
   board: ['tumult-beta', 'ownership-rewards', 'ownership-rewards-preprod'],
   management: [],
   'lore-team': [],
-  'developer-team': ['tumult-beta', 'ownership-rewards-preprod'],
+  'developer-team': ['tumult-beta', 'tumult-all-replays', 'ownership-rewards-preprod'],
   'communication-team': [],
   'organized-play-team': [],
   'beta-tester': ['tumult-beta'],
@@ -47,7 +48,7 @@ const RENAMED = {
 };
 
 /** The clients whose application reads these roles in the access token, and the roles they read */
-const READERS = { 'altered-reunion-client': ['tumult-beta'] };
+const READERS = { 'altered-reunion-client': ['tumult-beta', 'tumult-all-replays'] };
 
 const { values: opt } = parseArgs({
   options: {
