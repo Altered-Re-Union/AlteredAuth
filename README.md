@@ -8,6 +8,7 @@ third-party app with the Altered Re:Union identity realm.
 build/themes/altered/       # the custom theme (login + email + CSS + messages)
 frontend-example/           # keycloak-js demo app, switchable between local & prod
 dev/                        # local dev seed (realm-export.json + cleanup script)
+scripts/                    # realm-groups.mjs: the organisation's groups and the rights they give
 docker-compose.dev.yml      # one-shot local stack: Keycloak (H2, dev mode) + nginx
 ```
 
@@ -120,6 +121,35 @@ policy tweak…), re-sync it so collaborators get an accurate local setup.
    ```
 
 6. Commit the updated `dev/realm-export.json`.
+
+---
+
+## Groups and rights
+
+The organisation is mapped in the `players` realm as top-level **groups**, and each right is a **realm role** that
+groups give to their members. An account may be in several groups: its rights add up. Applications check the roles
+(`realm_access.roles` in the access token), never the groups.
+
+| Group | `tumult-beta` (the game app's closed beta) | `ownership-rewards` (rewards, prod) | `ownership-rewards-preprod` |
+|---|---|---|---|
+| `board` | yes | yes | yes |
+| `developer-team` | yes | | yes |
+| `beta-tester` | yes | | |
+| `management`, `lore-team`, `communication-team`, `organized-play-team` | | | |
+
+A team's name ends in `-team`. `board` and `management` are responsibilities rather than teams, and `beta-tester` only
+opens the game app: being in it gives no right to invite anybody.
+
+[scripts/realm-groups.mjs](scripts/realm-groups.mjs) creates them. It writes nothing without `--apply`, only creates
+what is missing (and gives the teams created before `-team` their new name, members kept), never takes anything away, and tells when a client does not send the roles to its application:
+
+```sh
+node scripts/realm-groups.mjs --url https://auth.altered.re            # what it would do
+node scripts/realm-groups.mjs --url https://auth.altered.re --apply
+```
+
+Putting somebody in a group: admin console, realm `players`, **Users** > the account > **Groups** > **Join group**. The
+right is in their next access token (a few minutes at most).
 
 ---
 
