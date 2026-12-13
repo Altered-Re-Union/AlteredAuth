@@ -130,12 +130,12 @@ The organisation is mapped in the `players` realm as top-level **groups**, and e
 groups give to their members. An account may be in several groups: its rights add up. Applications check the roles
 (`realm_access.roles` in the access token), never the groups.
 
-| Group | `tumult-beta` (the game app's closed beta) | `ownership-rewards` (rewards, prod) | `ownership-rewards-preprod` |
-|---|---|---|---|
-| `board` | yes | yes | yes |
-| `developer-team` | yes | | yes |
-| `beta-tester` | yes | | |
-| `management`, `lore-team`, `communication-team`, `organized-play-team` | | | |
+| Group | `tumult-beta` (the game app's closed beta) | `tumult-all-replays` (any game's replay) | `ownership-rewards` (rewards, prod) | `ownership-rewards-preprod` |
+|---|---|---|---|---|
+| `board` | yes | | yes | yes |
+| `developer-team` | yes | yes | | yes |
+| `beta-tester` | yes | | | |
+| `management`, `lore-team`, `communication-team`, `organized-play-team` | | | | |
 
 A team's name ends in `-team`. `board` and `management` are responsibilities rather than teams, and `beta-tester` only
 opens the game app: being in it gives no right to invite anybody.
