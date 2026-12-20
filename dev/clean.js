@@ -56,10 +56,13 @@ const CLIENT_OVERRIDES = {
   // Used by alteredcore-website (config.local.php KC_CLIENT_ID). Confidential
   // client; the site runs the auth-code + token exchange server-side. The
   // callback path is /auth/keycloak-callback.php and logout posts back to "/".
+  // directAccessGrants is enabled in local dev so docker/stack/seed-decks.php
+  // can mint a token for bob to seed community decks.
   // `attributes` is merged (not replaced), so only post.logout.redirect.uris is
   // swapped from the prod value to the local one ("+" = reuse the redirect URIs).
   "main-site": {
     secret: "dev-main-site-secret",
+    directAccessGrantsEnabled: true,
     redirectUris: [
       "https://website.altered.local.gd/*",
       "http://website.altered.local.gd:18181/*",
