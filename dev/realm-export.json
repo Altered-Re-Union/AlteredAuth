@@ -31,7 +31,7 @@
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
   "rememberMe": true,
-  "verifyEmail": false,
+  "verifyEmail": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
@@ -78,6 +78,55 @@
       {
         "name": "offline_access",
         "description": "${role_offline-access}",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "access-board",
+        "description": "Manage the members of the organisation groups, except the board",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "access-management",
+        "description": "Manage the members of the teams one is in",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "access-developer",
+        "description": "Manage the beta testers",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "tumult-beta",
+        "description": "Use the game app (Altered Arena) during its closed beta",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "tumult-all-replays",
+        "description": "Open the replay of any archived game in the game app, not only the games one played",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "ownership-rewards",
+        "description": "Give rewards in AlteredOwnership, production",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "ownership-rewards-preprod",
+        "description": "Give rewards in AlteredOwnership, preprod",
         "composite": false,
         "clientRole": false,
         "attributes": {}
@@ -376,10 +425,85 @@
           "clientRole": true,
           "attributes": {}
         }
-      ]
+      ],
+      "altered-draft": [],
+      "altered-access-web": [],
+      "altered-access-svc": [],
+      "altered-reunion-client": []
     }
   },
-  "groups": [],
+  "groups": [
+    {
+      "name": "board",
+      "path": "/board",
+      "attributes": {},
+      "realmRoles": [
+        "access-board",
+        "tumult-beta",
+        "ownership-rewards",
+        "ownership-rewards-preprod"
+      ],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "management",
+      "path": "/management",
+      "attributes": {},
+      "realmRoles": [
+        "access-management"
+      ],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "lore-team",
+      "path": "/lore-team",
+      "attributes": {},
+      "realmRoles": [],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "developer-team",
+      "path": "/developer-team",
+      "attributes": {},
+      "realmRoles": [
+        "access-developer",
+        "tumult-beta",
+        "tumult-all-replays",
+        "ownership-rewards-preprod"
+      ],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "communication-team",
+      "path": "/communication-team",
+      "attributes": {},
+      "realmRoles": [],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "organized-play-team",
+      "path": "/organized-play-team",
+      "attributes": {},
+      "realmRoles": [],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "beta-tester",
+      "path": "/beta-tester",
+      "attributes": {},
+      "realmRoles": [
+        "tumult-beta"
+      ],
+      "clientRoles": {},
+      "subGroups": []
+    }
+  ],
   "defaultRole": {
     "name": "default-roles-altered",
     "description": "${role_default-roles}",
@@ -460,6 +584,24 @@
       "groups": []
     },
     {
+      "username": "service-account-altered-access-svc",
+      "emailVerified": false,
+      "enabled": true,
+      "totp": false,
+      "serviceAccountClientId": "altered-access-svc",
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [],
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
+      },
+      "notBefore": 0,
+      "groups": []
+    },
+    {
       "username": "alice",
       "email": "alice@example.test",
       "firstName": "Alice",
@@ -479,6 +621,9 @@
       },
       "realmRoles": [
         "default-roles-altered"
+      ],
+      "groups": [
+        "/board"
       ],
       "credentials": [
         {
@@ -518,6 +663,36 @@
         }
       ],
       "id": "22222222-2222-2222-2222-222222222222"
+    },
+    {
+      "username": "carol",
+      "email": "carol@example.test",
+      "firstName": "Carol",
+      "lastName": "Tester",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "pseudo": [
+          "carol"
+        ],
+        "birthDate": [
+          "1992-03-20"
+        ],
+        "locale": [
+          "en"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-altered"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "TestPassword1234",
+          "temporary": false
+        }
+      ],
+      "id": "33333333-3333-3333-3333-333333333333"
     }
   ],
   "scopeMappings": [
@@ -525,6 +700,14 @@
       "clientScope": "offline_access",
       "roles": [
         "offline_access"
+      ]
+    },
+    {
+      "client": "altered-access-web",
+      "roles": [
+        "access-board",
+        "access-management",
+        "access-developer"
       ]
     }
   ],
@@ -535,6 +718,15 @@
         "roles": [
           "manage-account",
           "view-groups"
+        ]
+      }
+    ],
+    "realm-management": [
+      {
+        "client": "altered-access-svc",
+        "roles": [
+          "view-users",
+          "manage-users"
         ]
       }
     ]
@@ -772,6 +964,7 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "dev-main-site-secret",
       "redirectUris": [
+        "https://website.altered.local.gd/*",
         "http://website.altered.local.gd:18181/*",
         "http://localhost:18181/*"
       ],
@@ -843,6 +1036,7 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "preprod-ownership-frontend-secret",
       "redirectUris": [
+        "https://ownership.altered.local.gd/*",
         "http://ownership.altered.local.gd:8003/*",
         "http://localhost:8003/*"
       ],
@@ -865,7 +1059,7 @@
         "standard.token.exchange.enabled": "false",
         "oauth2.jwt.authorization.grant.enabled": "false",
         "frontchannel.logout.session.required": "true",
-        "post.logout.redirect.uris": "https://altered-ownership.dev.localhost:7497/*##https://ownership.altered.re/*",
+        "post.logout.redirect.uris": "+",
         "oauth2.device.authorization.grant.enabled": "false",
         "use.jwks.url": "false",
         "backchannel.logout.revoke.offline.tokens": "false",
@@ -1108,6 +1302,7 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "dev-toxicity-deckbuilder-secret",
       "redirectUris": [
+        "https://decks.altered.local.gd/*",
         "http://decks.altered.local.gd:8001/*",
         "http://localhost:8001/*"
       ],
@@ -1174,7 +1369,213 @@
         "write-deck",
         "read-decks",
         "read-collection",
+        "email",
+        "bga-game-history"
+      ]
+    },
+    {
+      "clientId": "altered-draft",
+      "name": "Altered Draft (local dev)",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-altered-draft-secret",
+      "redirectUris": [
+        "https://draft.altered.local.gd/*",
+        "http://draft.altered.local.gd:8010/*",
+        "http://localhost:8010/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
         "email"
+      ],
+      "optionalClientScopes": [
+        "offline_access",
+        "bga-game-history",
+        "read-decks",
+        "write-deck",
+        "read-collection"
+      ]
+    },
+    {
+      "clientId": "altered-access-web",
+      "name": "Altered Access",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-altered-access-web-secret",
+      "redirectUris": [
+        "https://access.altered.local.gd/*",
+        "http://access.altered.local.gd:8011/*",
+        "http://localhost:8011/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "pseudo",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "pseudo",
+            "claim.name": "pseudo",
+            "jsonType.label": "String",
+            "access.token.claim": "false",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "altered-access-svc",
+      "name": "Altered Access (service account)",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-altered-access-svc-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {},
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "service_account"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "altered-reunion-client",
+      "name": "Altered Arena (app)",
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-tumult-client-secret",
+      "redirectUris": [
+        "https://tumult.altered.local.gd/*",
+        "http://tumult.altered.local.gd:8012/*",
+        "http://localhost:8012/*",
+        "http://localhost:4200/auth/callback",
+        "http://127.0.0.1:4200/auth/callback",
+        "fr.yutsa.alteredarena:/auth/callback"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "pseudo",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "pseudo",
+            "claim.name": "pseudo",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "basic",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "offline_access",
+        "bga-game-history",
+        "read-decks",
+        "write-deck",
+        "read-collection"
       ]
     }
   ],
@@ -2438,5 +2839,14 @@
   },
   "clientPolicies": {
     "policies": []
+  },
+  "smtpServer": {
+    "host": "altered-mailpit",
+    "port": "1025",
+    "from": "noreply@altered.local.gd",
+    "fromDisplayName": "Altered Local",
+    "auth": "false",
+    "ssl": "false",
+    "starttls": "false"
   }
 }
