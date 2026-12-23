@@ -26,6 +26,18 @@ RUN mvn clean package && \
     mkdir -p /result && \
     cp /app/target/min-age-validator-provider-1.0-SNAPSHOT.jar /result/min-age-validator-provider.jar
 
+# bga-refresh-token-provider — temporary, see BgaRefreshTokenProvider
+FROM maven:3.9-eclipse-temurin-17 AS bga-refresh-token-provider
+
+WORKDIR /app
+
+COPY bga-refresh-token-provider/pom.xml .
+COPY bga-refresh-token-provider/src ./src
+
+RUN mvn clean package && \
+    mkdir -p /result && \
+    cp /app/target/bga-refresh-token-provider-1.0-SNAPSHOT.jar /result/bga-refresh-token-provider.jar
+
 # altered-account-ui — custom account console (React app packaged as a theme JAR).
 # The pom's frontend-maven-plugin downloads node and runs the vite build, then
 # bundles dist/ + the theme resources into the JAR (deployed like any provider).
@@ -49,6 +61,7 @@ WORKDIR /opt/keycloak
 
 COPY --from=unique-attribute-validator-provider /result/unique-attribute-validator-provider.jar /opt/keycloak/providers
 COPY --from=min-age-validator-provider /result/min-age-validator-provider.jar /opt/keycloak/providers
+COPY --from=bga-refresh-token-provider /result/bga-refresh-token-provider.jar /opt/keycloak/providers
 COPY --from=account-console /result/altered-account-ui.jar /opt/keycloak/providers
 
 RUN /opt/keycloak/bin/kc.sh build
