@@ -58,11 +58,15 @@ const CLIENT_OVERRIDES = {
   // callback path is /auth/keycloak-callback.php and logout posts back to "/".
   // directAccessGrants is enabled in local dev so docker/stack/seed-decks.php
   // can mint a token for bob to seed community decks.
+  // `fullScopeAllowed: false` avoids Keycloak 26.8's `full-scope-allowed`
+  // deprecation warning — `main-site` never requests the `roles` scope, so
+  // disabling full scope leaves its issued access tokens unchanged.
   // `attributes` is merged (not replaced), so only post.logout.redirect.uris is
   // swapped from the prod value to the local one ("+" = reuse the redirect URIs).
   "main-site": {
     secret: "dev-main-site-secret",
     directAccessGrantsEnabled: true,
+    fullScopeAllowed: false,
     redirectUris: [
       "https://website.altered.local.gd/*",
       "http://website.altered.local.gd:18181/*",
@@ -74,11 +78,27 @@ const CLIENT_OVERRIDES = {
     },
     ensureOptionalClientScopes: ["bga-game-history"],
   },
+  // Built-in Keycloak admin clients: ensure `kc-admin-api` is assigned as a
+  // default scope so the export matches Keycloak 26.8.4 natively.
+  "admin-cli": {
+    ensureDefaultClientScopes: ["kc-admin-api"],
+  },
+  "security-admin-console": {
+    ensureDefaultClientScopes: ["kc-admin-api"],
+  },
   // Read-only user-search service account (client credentials grant only, no
   // browser flow, so redirectUris/webOrigins from prod are left as-is). Prod
   // export masks the secret, so a fixed dev one is needed to mint tokens locally.
+  // Keycloak 26.8.4 (CVE-2026-127227) enforces the `kc-admin-api` audience on
+  // Admin REST API calls, and callers use bare `grant_type=client_credentials`
+  // without a `scope` parameter, so both `kc-admin-api` and `roles` MUST be
+  // default client scopes. `fullScopeAllowed: false` + `realm-management`
+  // `view-users` scope mapping eliminates the 26.8 deprecation warning while
+  // keeping tokens least-privilege.
   "players-readonly-svc": {
     secret: "dev-players-readonly-svc-secret",
+    fullScopeAllowed: false,
+    ensureDefaultClientScopes: ["kc-admin-api", "roles"],
   },
 };
 
@@ -224,13 +244,19 @@ const DEV_CLIENTS = {
     attributes: {},
     authenticationFlowBindingOverrides: {},
     fullScopeAllowed: false,
-    defaultClientScopes: ["basic", "service_account"],
+    // Both `roles` (for `resource_access.realm-management.roles`) and
+    // `kc-admin-api` (Admin REST API audience required by Keycloak 26.8.4) must
+    // be default scopes for bare `client_credentials` token requests.
+    defaultClientScopes: ["basic", "service_account", "roles", "kc-admin-api"],
     optionalClientScopes: [],
   },
   // Used by TumultEngine / Altered Arena (AlteredClient/deploy/Caddyfile adds the
   // secret via HTTP Basic on /oidc/token and /oidc/revoke). Confidential, PKCE S256.
   // `roles` MUST be a default client scope so `tumult-beta` and `tumult-all-replays`
-  // are present in `realm_access.roles`.
+  // are present in `realm_access.roles`. `fullScopeAllowed: false` with explicit
+  // REALM_SCOPE_MAPPINGS limits emitted roles to those two (matching
+  // scripts/realm-groups.mjs) and removes Keycloak 26.8's deprecation warning;
+  // `offline_access` keeps working via its own client-scope role mapping.
   "altered-reunion-client": {
     clientId: "altered-reunion-client",
     name: "Altered Arena (app)",
@@ -261,7 +287,7 @@ const DEV_CLIENTS = {
       "post.logout.redirect.uris": "+",
     },
     authenticationFlowBindingOverrides: {},
-    fullScopeAllowed: true,
+    fullScopeAllowed: false,
     protocolMappers: [
       {
         name: "pseudo",
@@ -310,6 +336,32 @@ const KEPT_CLIENTS = new Set([
 
 // Required OIDC client scopes ensured in the realm if missing from a raw export.
 const REQUIRED_CLIENT_SCOPES = [
+  // Built-in Keycloak 26.8.2+ scope (CVE-2026-127227): adds the Admin REST API
+  // base URL to `aud` so Admin API clients pass audience validation. Kept out of
+  // APP_OPTIONAL_SCOPES because only Admin API clients should receive it.
+  {
+    name: "kc-admin-api",
+    description:
+      "Grants access to the Keycloak Admin REST API by adding its required audience to the token",
+    protocol: "openid-connect",
+    attributes: {
+      "include.in.token.scope": "true",
+      "display.on.consent.screen": "false",
+    },
+    protocolMappers: [
+      {
+        name: "admin-api-audience",
+        protocol: "openid-connect",
+        protocolMapper: "oidc-admin-api-audience-mapper",
+        consentRequired: false,
+        config: {
+          "lightweight.claim": "true",
+          "introspection.token.claim": "true",
+          "access.token.claim": "true",
+        },
+      },
+    ],
+  },
   {
     name: "bga-game-history",
     description: "Having access to all BGA history",
@@ -432,6 +484,10 @@ const REALM_SCOPE_MAPPINGS = [
     client: "altered-access-web",
     roles: ["access-board", "access-management", "access-developer"],
   },
+  {
+    client: "altered-reunion-client",
+    roles: ["tumult-beta", "tumult-all-replays"],
+  },
 ];
 
 const CLIENT_SCOPE_MAPPINGS = {
@@ -439,6 +495,10 @@ const CLIENT_SCOPE_MAPPINGS = {
     {
       client: "altered-access-svc",
       roles: ["view-users", "manage-users"],
+    },
+    {
+      client: "players-readonly-svc",
+      roles: ["view-users"],
     },
   ],
 };
@@ -551,13 +611,31 @@ function addUnique(list, items) {
 }
 
 function applyClientOverride(client, overrides) {
-  const { attributes, ensureOptionalClientScopes, ...rest } = overrides;
+  const {
+    attributes,
+    ensureDefaultClientScopes,
+    ensureOptionalClientScopes,
+    ...rest
+  } = overrides;
   Object.assign(client, rest);
   if (attributes) client.attributes = { ...client.attributes, ...attributes };
+  if (ensureDefaultClientScopes) {
+    client.defaultClientScopes = addUnique(
+      client.defaultClientScopes,
+      ensureDefaultClientScopes
+    );
+    if (Array.isArray(client.optionalClientScopes)) {
+      const defaults = new Set(client.defaultClientScopes);
+      client.optionalClientScopes = client.optionalClientScopes.filter(
+        (s) => !defaults.has(s)
+      );
+    }
+  }
   if (ensureOptionalClientScopes) {
+    const defaults = new Set(client.defaultClientScopes || []);
     client.optionalClientScopes = addUnique(
       client.optionalClientScopes,
-      ensureOptionalClientScopes
+      ensureOptionalClientScopes.filter((s) => !defaults.has(s))
     );
   }
 }
@@ -566,7 +644,7 @@ function ensureClientScopes(realm) {
   realm.clientScopes = Array.isArray(realm.clientScopes) ? realm.clientScopes : [];
   for (const scope of REQUIRED_CLIENT_SCOPES) {
     if (!realm.clientScopes.some((s) => s.name === scope.name)) {
-      realm.clientScopes.push(scope);
+      realm.clientScopes.push(structuredClone(scope));
     }
   }
   realm.defaultOptionalClientScopes = addUnique(
@@ -708,6 +786,14 @@ raw.users = (raw.users || []).filter(
     (!u.serviceAccountClientId || KEPT_CLIENTS.has(u.serviceAccountClientId)) &&
     !seededUsernames.has(u.username)
 );
+
+// Service accounts cannot complete interactive required actions (e.g. stale
+// TERMS_AND_CONDITIONS carried over from a prod realm export).
+for (const user of raw.users) {
+  if (user.serviceAccountClientId) {
+    user.requiredActions = [];
+  }
+}
 
 // Seed the test users and dev service accounts.
 raw.users = [...raw.users, ...SEEDED_SERVICE_ACCOUNTS, ...TEST_USERS];

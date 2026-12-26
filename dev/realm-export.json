@@ -569,9 +569,7 @@
       "totp": false,
       "serviceAccountClientId": "players-readonly-svc",
       "disableableCredentialTypes": [],
-      "requiredActions": [
-        "TERMS_AND_CONDITIONS"
-      ],
+      "requiredActions": [],
       "realmRoles": [
         "default-roles-altered"
       ],
@@ -709,6 +707,13 @@
         "access-management",
         "access-developer"
       ]
+    },
+    {
+      "client": "altered-reunion-client",
+      "roles": [
+        "tumult-beta",
+        "tumult-all-replays"
+      ]
     }
   ],
   "clientScopeMappings": {
@@ -727,6 +732,12 @@
         "roles": [
           "view-users",
           "manage-users"
+        ]
+      },
+      {
+        "client": "players-readonly-svc",
+        "roles": [
+          "view-users"
         ]
       }
     ]
@@ -891,7 +902,8 @@
         "roles",
         "profile",
         "basic",
-        "email"
+        "email",
+        "kc-admin-api"
       ],
       "optionalClientScopes": [
         "address",
@@ -996,7 +1008,7 @@
         "dpop.bound.access.tokens": "false"
       },
       "authenticationFlowBindingOverrides": {},
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": -1,
       "protocolMappers": [
         {
@@ -1138,7 +1150,7 @@
         "dpop.bound.access.tokens": "false"
       },
       "authenticationFlowBindingOverrides": {},
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": -1,
       "protocolMappers": [
         {
@@ -1153,11 +1165,12 @@
         "service_account",
         "web-origins",
         "acr",
-        "basic"
+        "basic",
+        "kc-admin-api",
+        "roles"
       ],
       "optionalClientScopes": [
         "bga-game-history",
-        "roles",
         "profile",
         "write-deck",
         "read-decks",
@@ -1279,7 +1292,8 @@
         "roles",
         "profile",
         "basic",
-        "email"
+        "email",
+        "kc-admin-api"
       ],
       "optionalClientScopes": [
         "address",
@@ -1508,7 +1522,9 @@
       "fullScopeAllowed": false,
       "defaultClientScopes": [
         "basic",
-        "service_account"
+        "service_account",
+        "roles",
+        "kc-admin-api"
       ],
       "optionalClientScopes": []
     },
@@ -1544,7 +1560,7 @@
         "post.logout.redirect.uris": "+"
       },
       "authenticationFlowBindingOverrides": {},
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "protocolMappers": [
         {
           "name": "pseudo",
@@ -2346,6 +2362,28 @@
           "protocolMapper": "saml-authn-context-class-ref-mapper",
           "consentRequired": false,
           "config": {}
+        }
+      ]
+    },
+    {
+      "name": "kc-admin-api",
+      "description": "Grants access to the Keycloak Admin REST API by adding its required audience to the token",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "admin-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-admin-api-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "lightweight.claim": "true",
+            "introspection.token.claim": "true",
+            "access.token.claim": "true"
+          }
         }
       ]
     }
