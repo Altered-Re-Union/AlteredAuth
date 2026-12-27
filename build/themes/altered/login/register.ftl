@@ -195,7 +195,7 @@
 
   <#if realm.internationalizationEnabled && locale.supported?size gt 1>
     <div class="locale-switcher">
-      <select onchange="window.location.href=this.value">
+      <select aria-label="${msg("languageSelectorLabel")}" onchange="window.location.href=this.value">
         <#list locale.supported as l>
           <option value="${l.url}" <#if locale.currentLanguageTag == l.languageTag>selected</#if>>${l.label}</option>
         </#list>
