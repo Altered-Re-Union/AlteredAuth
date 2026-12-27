@@ -24,6 +24,7 @@ const CLIENT_OVERRIDES = {
   // Used by altered-core-decks-api (KEYCLOAK_CLIENT_ID) and the deckbuilder.
   // directAccessGrants enabled so we can mint tokens locally via password grant.
   "toxicity-deckbuilder": {
+    rootUrl: "https://decks.altered.local.gd",
     secret: "dev-toxicity-deckbuilder-secret",
     directAccessGrantsEnabled: true,
     redirectUris: [
@@ -64,6 +65,9 @@ const CLIENT_OVERRIDES = {
   // `attributes` is merged (not replaced), so only post.logout.redirect.uris is
   // swapped from the prod value to the local one ("+" = reuse the redirect URIs).
   "main-site": {
+    rootUrl: "https://website.altered.local.gd",
+    adminUrl: "https://website.altered.local.gd",
+    baseUrl: "https://website.altered.local.gd",
     secret: "dev-main-site-secret",
     directAccessGrantsEnabled: true,
     fullScopeAllowed: false,

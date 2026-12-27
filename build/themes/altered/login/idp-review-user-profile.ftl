@@ -20,9 +20,22 @@
     </div>
   </div>
 
-  <#if message?has_content>
+  <#assign hasFieldErrors = false>
+  <#if profile?? && profile.attributes??>
+    <#list profile.attributes as attribute>
+      <#if messagesPerField.existsError(attribute.name)>
+        <#assign hasFieldErrors = true>
+        <#break>
+      </#if>
+    </#list>
+  </#if>
+  <#if message?has_content && (message.type != 'error' || messagesPerField.exists('global') || !hasFieldErrors)>
     <div class="alert alert-${message.type}">
-      ${kcSanitize(message.summary)?no_esc}
+      <#if message.type == 'error' && messagesPerField.exists('global')>
+        ${kcSanitize(messagesPerField.get('global'))?no_esc}
+      <#else>
+        ${kcSanitize(message.summary)?no_esc}
+      </#if>
     </div>
   </#if>
 

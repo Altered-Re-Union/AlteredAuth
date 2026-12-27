@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${(locale.language)!'en'}" dir="${(ltr!true)?then('ltr','rtl')}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reset your password – Altered Re:Union</title>
+  <title>${msg("alteredPasswordResetTitle")}</title>
   <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
   <style>
     body { margin: 0; padding: 0; background-color: #080c17; font-family: 'Inter', Arial, sans-serif; color: #e2e8f0; }
@@ -31,29 +31,31 @@
   <table class="container" width="520" align="center" cellpadding="0" cellspacing="0">
     <tr>
       <td class="header">
-        <img src="https://auth.altered.re/realms/${realmName}/login-actions/resource/logo.png" alt="Altered Re:Union" onerror="this.style.display='none'">
+        <#if url?? && url.resourcesUrl??>
+          <img src="${url.resourcesUrl}/img/logo.png" alt="Altered Re:Union" onerror="this.style.display='none'">
+        </#if>
         <h1>Altered Re:Union</h1>
-        <p>Password reset</p>
+        <p>${msg("alteredPasswordResetSubtitle")}</p>
       </td>
     </tr>
     <tr>
       <td class="body">
-        <p>Hello,</p>
-        <p>We received a request to reset the password for your Altered Re:Union account. Click the button below to set a new password.</p>
+        <p>${msg("alteredEmailGreeting")}</p>
+        <p>${msg("alteredPasswordResetIntro")}</p>
         <div class="btn-wrap">
-          <a class="btn" href="${link}">Reset my password</a>
+          <a class="btn" href="${link}">${msg("alteredPasswordResetButton")}</a>
         </div>
         <div class="divider"></div>
-        <p class="fallback">If the button doesn't work, copy and paste this link into your browser:<br>
+        <p class="fallback">${msg("alteredEmailFallback")}<br>
           <a href="${link}">${link}</a>
         </p>
-        <p class="fallback" style="margin-top:12px;">This link expires in ${linkExpirationFormatter(linkExpiration)}.</p>
+        <p class="fallback" style="margin-top:12px;">${msg("alteredEmailLinkExpiration", linkExpirationFormatter(linkExpiration))}</p>
       </td>
     </tr>
     <tr>
       <td class="footer">
-        <p>If you did not request a password reset, you can safely ignore this email.<br>
-        Your password will not be changed.</p>
+        <p>${msg("alteredPasswordResetFooterIgnore")}<br>
+        ${msg("alteredPasswordResetFooterNoChange")}</p>
       </td>
     </tr>
   </table>

@@ -20,9 +20,22 @@
     </div>
   </div>
 
-  <#if message?has_content>
+  <#assign hasFieldErrors = messagesPerField.existsError('email', 'username', 'birthDate', 'password', 'password-confirm', 'termsAccepted', 'recaptcha')>
+  <#if !hasFieldErrors && profile?? && profile.attributes??>
+    <#list profile.attributes as attribute>
+      <#if messagesPerField.existsError(attribute.name)>
+        <#assign hasFieldErrors = true>
+        <#break>
+      </#if>
+    </#list>
+  </#if>
+  <#if message?has_content && (message.type != 'error' || messagesPerField.exists('global') || !hasFieldErrors)>
     <div class="alert alert-${message.type}">
-      ${kcSanitize(message.summary)?no_esc}
+      <#if message.type == 'error' && messagesPerField.exists('global')>
+        ${kcSanitize(messagesPerField.get('global'))?no_esc}
+      <#else>
+        ${kcSanitize(message.summary)?no_esc}
+      </#if>
     </div>
   </#if>
 
@@ -42,8 +55,12 @@
         name="email"
         value="${(register.formData.email!'')}"
         autocomplete="email"
+        aria-invalid="<#if messagesPerField.existsError('email')>true</#if>"
         autofocus
       >
+      <#if messagesPerField.existsError('email')>
+        <span class="form-error">${kcSanitize(messagesPerField.get('email'))?no_esc}</span>
+      </#if>
     </div>
 
     <#if !realm.registrationEmailAsUsername>
@@ -56,7 +73,11 @@
           name="username"
           value="${(register.formData.username!'')}"
           autocomplete="username"
+          aria-invalid="<#if messagesPerField.existsError('username')>true</#if>"
         >
+        <#if messagesPerField.existsError('username')>
+          <span class="form-error">${kcSanitize(messagesPerField.get('username'))?no_esc}</span>
+        </#if>
       </div>
     </#if>
 
@@ -115,7 +136,11 @@
           id="password"
           name="password"
           autocomplete="new-password"
+          aria-invalid="<#if messagesPerField.existsError('password', 'password-confirm')>true</#if>"
         >
+        <#if messagesPerField.existsError('password')>
+          <span class="form-error">${kcSanitize(messagesPerField.get('password'))?no_esc}</span>
+        </#if>
       </div>
 
       <div class="form-group">
@@ -126,26 +151,39 @@
           id="password-confirm"
           name="password-confirm"
           autocomplete="new-password"
+          aria-invalid="<#if messagesPerField.existsError('password-confirm')>true</#if>"
         >
+        <#if messagesPerField.existsError('password-confirm')>
+          <span class="form-error">${kcSanitize(messagesPerField.get('password-confirm'))?no_esc}</span>
+        </#if>
       </div>
     </#if>
 
     <#if termsAcceptanceRequired??>
-      <label class="terms-checkbox">
-        <input
-          type="checkbox"
-          id="termsAccepted"
-          name="termsAccepted"
-          value="true"
-          ${(register.formData.termsAccepted!false)?string('checked','')}
-        >
-        <span>${kcSanitize(msg("termsText"))?no_esc}</span>
-      </label>
+      <div class="form-group">
+        <label class="terms-checkbox" style="margin-bottom:0;">
+          <input
+            type="checkbox"
+            id="termsAccepted"
+            name="termsAccepted"
+            value="true"
+            aria-invalid="<#if messagesPerField.existsError('termsAccepted')>true</#if>"
+            ${(register.formData.termsAccepted!false)?string('checked','')}
+          >
+          <span>${kcSanitize(msg("termsText"))?no_esc}</span>
+        </label>
+        <#if messagesPerField.existsError('termsAccepted')>
+          <span class="form-error">${kcSanitize(messagesPerField.get('termsAccepted'))?no_esc}</span>
+        </#if>
+      </div>
     </#if>
 
     <#if recaptchaRequired??>
       <div class="form-group">
         <div class="g-recaptcha" data-size="compact" data-sitekey="${recaptchaSiteKey}"></div>
+        <#if messagesPerField.existsError('recaptcha')>
+          <span class="form-error">${kcSanitize(messagesPerField.get('recaptcha'))?no_esc}</span>
+        </#if>
       </div>
     </#if>
 
