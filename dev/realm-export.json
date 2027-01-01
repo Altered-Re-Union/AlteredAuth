@@ -1237,7 +1237,7 @@
       "description": "BGA uses offline token so there will not be refreshed often and we may need special permissions for BGA in the future. So it's only for BGA specific tokens and not to be used eleswhere",
       "protocol": "openid-connect",
       "attributes": {
-        "include.in.token.scope": "false",
+        "include.in.token.scope": "true",
         "display.on.consent.screen": "false",
         "gui.order": "",
         "consent.screen.text": "",
