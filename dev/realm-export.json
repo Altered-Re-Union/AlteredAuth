@@ -130,6 +130,27 @@
         "composite": false,
         "clientRole": false,
         "attributes": {}
+      },
+      {
+        "name": "cards-edit",
+        "description": "Edit the card referential (cards, effects, sets, lore, rulings) and publish it",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "cards-lore",
+        "description": "Edit the lore of the cards, and nothing else of them",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
+      },
+      {
+        "name": "cards-bans",
+        "description": "Edit the ban lists, the formats and their seasons",
+        "composite": false,
+        "clientRole": false,
+        "attributes": {}
       }
     ],
     "client": {
@@ -441,7 +462,9 @@
         "access-board",
         "tumult-beta",
         "ownership-rewards",
-        "ownership-rewards-preprod"
+        "ownership-rewards-preprod",
+        "cards-edit",
+        "cards-bans"
       ],
       "clientRoles": {},
       "subGroups": []
@@ -460,7 +483,9 @@
       "name": "lore-team",
       "path": "/lore-team",
       "attributes": {},
-      "realmRoles": [],
+      "realmRoles": [
+        "cards-lore"
+      ],
       "clientRoles": {},
       "subGroups": []
     },
@@ -472,7 +497,8 @@
         "access-developer",
         "tumult-beta",
         "tumult-all-replays",
-        "ownership-rewards-preprod"
+        "ownership-rewards-preprod",
+        "cards-edit"
       ],
       "clientRoles": {},
       "subGroups": []
@@ -489,7 +515,9 @@
       "name": "organized-play-team",
       "path": "/organized-play-team",
       "attributes": {},
-      "realmRoles": [],
+      "realmRoles": [
+        "cards-bans"
+      ],
       "clientRoles": {},
       "subGroups": []
     },
@@ -713,6 +741,14 @@
       "roles": [
         "tumult-beta",
         "tumult-all-replays"
+      ]
+    },
+    {
+      "client": "main-site",
+      "roles": [
+        "cards-edit",
+        "cards-lore",
+        "cards-bans"
       ]
     }
   ],
@@ -1023,11 +1059,11 @@
         "web-origins",
         "acr",
         "read-qr-code",
-        "basic"
+        "basic",
+        "roles"
       ],
       "optionalClientScopes": [
         "bga-game-history",
-        "roles",
         "profile",
         "write-deck",
         "read-decks",
