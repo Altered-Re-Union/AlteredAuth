@@ -59,9 +59,10 @@ const CLIENT_OVERRIDES = {
   // callback path is /auth/keycloak-callback.php and logout posts back to "/".
   // directAccessGrants is enabled in local dev so docker/stack/seed-decks.php
   // can mint a token for bob to seed community decks.
-  // `fullScopeAllowed: false` avoids Keycloak 26.8's `full-scope-allowed`
-  // deprecation warning — `main-site` never requests the `roles` scope, so
-  // disabling full scope leaves its issued access tokens unchanged.
+  // `roles` is a default scope: the site passes its token to CardApi, which reads
+  // the cards-* roles in it. `fullScopeAllowed: false` with REALM_SCOPE_MAPPINGS
+  // limits the token to these, and avoids Keycloak 26.8's `full-scope-allowed`
+  // deprecation warning.
   // `attributes` is merged (not replaced), so only post.logout.redirect.uris is
   // swapped from the prod value to the local one ("+" = reuse the redirect URIs).
   "main-site": {
@@ -80,6 +81,7 @@ const CLIENT_OVERRIDES = {
     attributes: {
       "post.logout.redirect.uris": "+",
     },
+    ensureDefaultClientScopes: ["roles"],
     ensureOptionalClientScopes: ["bga-game-history"],
   },
   // Built-in Keycloak admin clients: ensure `kc-admin-api` is assigned as a
@@ -447,6 +449,18 @@ const ORG_ROLES = [
     name: "ownership-rewards-preprod",
     description: "Give rewards in AlteredOwnership, preprod",
   },
+  {
+    name: "cards-edit",
+    description: "Edit the card referential (cards, effects, sets, lore, rulings) and publish it",
+  },
+  {
+    name: "cards-lore",
+    description: "Edit the lore of the cards, and nothing else of them",
+  },
+  {
+    name: "cards-bans",
+    description: "Edit the ban lists, the formats and their seasons",
+  },
 ];
 
 // Organisation groups matching AlteredAuth/scripts/realm-groups.mjs,
@@ -454,7 +468,14 @@ const ORG_ROLES = [
 const ORG_GROUPS = [
   {
     name: "board",
-    realmRoles: ["access-board", "tumult-beta", "ownership-rewards", "ownership-rewards-preprod"],
+    realmRoles: [
+      "access-board",
+      "tumult-beta",
+      "ownership-rewards",
+      "ownership-rewards-preprod",
+      "cards-edit",
+      "cards-bans",
+    ],
   },
   {
     name: "management",
@@ -462,11 +483,17 @@ const ORG_GROUPS = [
   },
   {
     name: "lore-team",
-    realmRoles: [],
+    realmRoles: ["cards-lore"],
   },
   {
     name: "developer-team",
-    realmRoles: ["access-developer", "tumult-beta", "tumult-all-replays", "ownership-rewards-preprod"],
+    realmRoles: [
+      "access-developer",
+      "tumult-beta",
+      "tumult-all-replays",
+      "ownership-rewards-preprod",
+      "cards-edit",
+    ],
   },
   {
     name: "communication-team",
@@ -474,7 +501,7 @@ const ORG_GROUPS = [
   },
   {
     name: "organized-play-team",
-    realmRoles: [],
+    realmRoles: ["cards-bans"],
   },
   {
     name: "beta-tester",
@@ -491,6 +518,10 @@ const REALM_SCOPE_MAPPINGS = [
   {
     client: "altered-reunion-client",
     roles: ["tumult-beta", "tumult-all-replays"],
+  },
+  {
+    client: "main-site",
+    roles: ["cards-edit", "cards-lore", "cards-bans"],
   },
 ];
 
@@ -542,7 +573,8 @@ const TEST_USERS = [
     // so without this they'd hit 401 on the account console. Name is "altered" (not
     // "players") because the realm was renamed but the default role kept its name.
     realmRoles: ["default-roles-altered"],
-    // Member of /board so alice carries access-board, tumult-beta, ownership-rewards*.
+    // Member of /board so alice carries access-board, tumult-beta, ownership-rewards*,
+    // cards-edit and cards-bans (the whole card referential in the website admin).
     groups: ["/board"],
     credentials: [{ type: "password", value: "TestPassword1234", temporary: false }],
   },

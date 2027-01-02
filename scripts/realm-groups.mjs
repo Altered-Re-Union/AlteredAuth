@@ -27,15 +27,18 @@ const ROLES = {
   'tumult-all-replays': 'Open the replay of any archived game in the game app, not only the games one played',
   'ownership-rewards': 'Give rewards in AlteredOwnership, production',
   'ownership-rewards-preprod': 'Give rewards in AlteredOwnership, preprod',
+  'cards-edit': 'Edit the card referential (cards, effects, sets, lore, rulings) and publish it',
+  'cards-lore': 'Edit the lore of the cards, and nothing else of them',
+  'cards-bans': 'Edit the ban lists, the formats and their seasons',
 };
 
 const GROUPS = {
-  board: ['tumult-beta', 'ownership-rewards', 'ownership-rewards-preprod'],
+  board: ['tumult-beta', 'ownership-rewards', 'ownership-rewards-preprod', 'cards-edit', 'cards-bans'],
   management: [],
-  'lore-team': [],
-  'developer-team': ['tumult-beta', 'tumult-all-replays', 'ownership-rewards-preprod'],
+  'lore-team': ['cards-lore'],
+  'developer-team': ['tumult-beta', 'tumult-all-replays', 'ownership-rewards-preprod', 'cards-edit'],
   'communication-team': [],
-  'organized-play-team': [],
+  'organized-play-team': ['cards-bans'],
   'beta-tester': ['tumult-beta'],
 };
 
@@ -47,8 +50,12 @@ const RENAMED = {
   'organized-play-team': 'organized-play',
 };
 
-/** The clients whose application reads these roles in the access token, and the roles they read */
-const READERS = { 'altered-reunion-client': ['tumult-beta', 'tumult-all-replays'] };
+/** The clients whose application reads these roles in the access token, or passes it to an API that does */
+const READERS = {
+  'altered-reunion-client': ['tumult-beta', 'tumult-all-replays'],
+  // The website: its admin shows the pages of the roles, and calls CardApi with the token
+  'main-site': ['cards-edit', 'cards-lore', 'cards-bans'],
+};
 
 const { values: opt } = parseArgs({
   options: {
