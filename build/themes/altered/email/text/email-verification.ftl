@@ -1,12 +1,13 @@
-Altered Re:Union – Verify your email address
+<#ftl output_format="plainText">
+${msg("alteredEmailVerificationTitle")}
 
-Hello,
+${msg("alteredEmailGreeting")}
 
-Thank you for creating your Altered Re:Union account.
-Please verify your email address by visiting the link below:
+${msg("alteredEmailVerificationTextIntro")}
+${msg("alteredEmailVerificationTextAction")}
 
 ${link}
 
-This link expires in ${linkExpirationFormatter(linkExpiration)}.
+${msg("alteredEmailLinkExpiration", linkExpirationFormatter(linkExpiration))}
 
-If you did not create this account, you can safely ignore this email.
+${msg("alteredEmailVerificationFooterIgnore")}

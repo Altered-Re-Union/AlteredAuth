@@ -1,13 +1,14 @@
-Altered Re:Union – Reset your password
+<#ftl output_format="plainText">
+${msg("alteredPasswordResetTitle")}
 
-Hello,
+${msg("alteredEmailGreeting")}
 
-We received a request to reset the password for your Altered Re:Union account.
-Visit the link below to set a new password:
+${msg("alteredPasswordResetTextIntro")}
+${msg("alteredPasswordResetTextAction")}
 
 ${link}
 
-This link expires in ${linkExpirationFormatter(linkExpiration)}.
+${msg("alteredEmailLinkExpiration", linkExpirationFormatter(linkExpiration))}
 
-If you did not request a password reset, you can safely ignore this email.
-Your password will not be changed.
+${msg("alteredPasswordResetFooterIgnore")}
+${msg("alteredPasswordResetFooterNoChange")}

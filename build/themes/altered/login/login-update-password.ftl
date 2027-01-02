@@ -20,9 +20,13 @@
     </div>
   </div>
 
-  <#if message?has_content>
+  <#if message?has_content && (message.type != 'error' || messagesPerField.exists('global') || !messagesPerField.existsError('password', 'password-confirm'))>
     <div class="alert alert-${message.type}">
-      ${kcSanitize(message.summary)?no_esc}
+      <#if message.type == 'error' && messagesPerField.exists('global')>
+        ${kcSanitize(messagesPerField.get('global'))?no_esc}
+      <#else>
+        ${kcSanitize(message.summary)?no_esc}
+      </#if>
     </div>
   </#if>
 
@@ -37,8 +41,12 @@
         id="password-new"
         name="password-new"
         autocomplete="new-password"
+        aria-invalid="<#if messagesPerField.existsError('password', 'password-confirm')>true</#if>"
         autofocus
       >
+      <#if messagesPerField.existsError('password')>
+        <span class="form-error">${kcSanitize(messagesPerField.get('password'))?no_esc}</span>
+      </#if>
     </div>
 
     <div class="form-group">
@@ -49,7 +57,11 @@
         id="password-confirm"
         name="password-confirm"
         autocomplete="new-password"
+        aria-invalid="<#if messagesPerField.existsError('password-confirm')>true</#if>"
       >
+      <#if messagesPerField.existsError('password-confirm')>
+        <span class="form-error">${kcSanitize(messagesPerField.get('password-confirm'))?no_esc}</span>
+      </#if>
     </div>
 
     <#if isAppInitiatedAction??>
